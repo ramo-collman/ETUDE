@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>ÉTUDE — Ta plateforme BAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --surface: #ffffff;
+    --surface2: #f5f7ff;
+    --border: #e2e8ff;
+    --text: #1a1f3c;
+    --text2: #5a6080;
+    --text3: #9ba3c4;
+    --blue: #5b8dee;
+    --blue-light: #dce8ff;
+    --pink: #e879a0;
+    --pink-light: #fde8f1;
+    --orange: #f97316;
+    --orange-light: #ffedd5;
+    --purple: #8b5cf6;
+    --purple-light: #ede9fe;
+    --green: #34c77b;
+    --green-light: #d4f5e5;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --red: #f43f5e;
+    --red-light: #ffe4e9;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(91,141,238,0.10);
+    --shadow-sm: 0 2px 8px rgba(91,141,238,0.08);
+    --font: 'DM Sans', sans-serif;
+    --font-ar: 'Amiri', serif;
+    --nav-h: 64px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ar { font-family: var(--font-ar); direction: rtl; text-align: right; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Page transitions */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .page-enter { animation: fadeUp 0.35s ease forwards; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 -4px 20px rgba(91,141,238,0.06);
+  }
+
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: all 0.2s;
+    min-width: 56px;
+  }
+
+  .nav-btn .nav-icon {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .nav-btn.active .nav-icon {
+    background: var(--blue-light);
+    transform: scale(1.15);
+  }
+
+  .nav-btn span.nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    transition: color 0.2s;
+  }
+
+  .nav-btn.active span.nav-label { color: var(--blue); }
+
+  /* Scrollable content area */
+  .page-content {
+    padding-bottom: calc(var(--nav-h) + 16px);
+    min-height: 100dvh;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+  }
+
+  /* Chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+    letter-spacing: 0.2px;
+  }
+
+  .btn:active { transform: scale(0.95); }
+
+  .btn-primary {
+    background: var(--blue);
+    color: white;
+    box-shadow: 0 4px 16px rgba(91,141,238,0.35);
+  }
+  .btn-primary:hover { background: #4a7de5; }
+
+  .btn-ghost {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+
+  .btn-pink {
+    background: var(--pink);
+    color: white;
+    box-shadow: 0 4px 16px rgba(232,121,160,0.3);
+  }
+
+  /* Progress bar */
+  .progress-track {
+    height: 8px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  /* XP bar special */
+  .xp-fill {
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    background-size: 200% auto;
+    animation: shimmer 2s linear infinite;
+  }
+
+  /* Section header */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--pink);
+    color: white;
+    position: absolute;
+    top: -4px; right: -4px;
+  }
+
+  /* Stars / XP sparkle */
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+    70% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .pop-in { animation: popIn 0.4s cubic-bezier(.34,1.56,.64,1) both; }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--surface2);
+    border-radius: 100px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 8px 12px;
+    border-radius: 100px;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--blue);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* Difficulty chips */
+  .diff-easy { background: var(--green-light); color: #16a358; }
+  .diff-medium { background: var(--amber-light); color: #d97706; }
+  .diff-hard { background: var(--red-light); color: var(--red); }
+
+  /* Exam timer ring */
+  @keyframes timerPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(91,141,238,0.3); }
+    50% { box-shadow: 0 0 0 10px rgba(91,141,238,0); }
+  }
+
+  /* Confetti sparkles */
+  @keyframes confettiFall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
+  }
+
+  /* Focus mode overlay */
+  .focus-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(26,31,60,0.85);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Toast */
+  @keyframes toastIn {
+    from { transform: translateY(100px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 16px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 300;
+    animation: toastIn 0.3s cubic-bezier(.34,1.56,.64,1) both;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  /* Stat blocks */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-block {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 14px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+  }
+
+  /* Chapter list item */
+  .chapter-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+  }
+  .chapter-row:hover { border-color: var(--blue); transform: translateX(2px); }
+  .chapter-row:active { transform: scale(0.98); }
+
+  .arabic-module {
+    border-color: rgba(249,115,22,0.32);
+    background: linear-gradient(135deg, #fff7ed, #ffffff);
+  }
+  .arabic-module:hover { border-color: var(--orange); }
+
+  .lesson-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .resource-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .resource-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .coach-card {
+    background: linear-gradient(135deg, #fff7ed, #eef6ff);
+    border: 1px solid rgba(249,115,22,0.24);
+  }
+
+  .mistake-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--amber-light);
+    color: #b45309;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  /* Quiz answer option */
+  .quiz-option {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .quiz-option:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); }
+  .quiz-option.selected-correct { border-color: var(--green); background: var(--green-light); color: #16a358; }
+  .quiz-option.selected-wrong { border-color: var(--red); background: var(--red-light); color: var(--red); }
+  .quiz-option.show-correct { border-color: var(--green); background: var(--green-light); color: #16a358; }
+
+  /* Bar chart */
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 80px;
+  }
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+  .bar-fill {
+    width: 100%;
+    border-radius: 6px 6px 2px 2px;
+    min-height: 4px;
+    transition: height 0.8s cubic-bezier(.34,1.56,.64,1);
+  }
+  .bar-label {
+    font-size: 9px;
+    color: var(--text3);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  /* Mission card */
+  .mission-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all 0.2s;
+  }
+  .mission-card.done { opacity: 0.55; }
+  .mission-check {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s cubic-bezier(.34,1.56,.64,1);
+    background: transparent;
+  }
+  .mission-check.done {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  /* Streak flame */
+  @keyframes flameDance {
+    0%, 100% { transform: scaleY(1) rotate(-1deg); }
+    50% { transform: scaleY(1.08) rotate(1deg); }
+  }
+  .flame { display: inline-block; animation: flameDance 1.2s ease infinite; }
+
+  /* Input */
+  .input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .input:focus { border-color: var(--blue); }
+
+  textarea.input { resize: vertical; min-height: 80px; }
+
+  /* Soft background blobs */
+  .bg-blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Ensure content is above blobs */
+  #app > * { position: relative; z-index: 1; }
+
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script src="app-data.js"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+
+<script type="text/babel">
+
+const { useState, useEffect, useRef, useCallback } = React;
+const D = window.APP_DATA;
+
+// ─────────────────────────────────────────────
+// TWEAKS
+// ─────────────────────────────────────────────
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "theme": "blue",
+  "showArabic": true,
+  "studentName": "KHADIJA",
+  "accentPink": true,
+  "fontAr": "amiri"
+}/*EDITMODE-END*/;
+
+// ─────────────────────────────────────────────
+// TINY HELPERS
+// ─────────────────────────────────────────────
+function getLevelInfo(xp) {
+  const levels = D.levels;
+  let current = levels[0];
+  for (const l of levels) { if (xp >= l.minXp) current = l; }
+  const idx = levels.indexOf(current);
+  const next = levels[idx + 1];
+  const pct = next ? Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100) : 100;
+  return { ...current, next, pct };
+}
+
+function getRandomMsg(tone) {
+  const all = [
+    ...D.motivationalMessages.tender,
+    ...D.motivationalMessages.energetic,
+    ...D.motivationalMessages.calm
+  ];
+  return all[Math.floor(Math.random() * all.length)];
+}
+
+function DiffChip({ diff }) {
+  const map = { easy: ["diff-easy","Facile"], medium: ["diff-medium","Moyen"], hard: ["diff-hard","Difficile"] };
+  const [cls, label] = map[diff] || map.easy;
+  return <span className={`chip ${cls}`}>{label}</span>;
+}
+
+function SubjectIcon({ subj, size = 36 }) {
+  const color = subj === "geo" ? "var(--blue-light)" : "var(--orange-light)";
+  const emoji = subj === "geo" ? "🌍" : "📖";
+  return (
+    <div style={{ width: size, height: size, borderRadius: size/3, background: color,
+      display:"flex", alignItems:"center", justifyContent:"center", fontSize: size*0.45, flexShrink:0 }}>
+      {emoji}
+    </div>
+  );
+}
+
+function XPBadge({ xp }) {
+  return (
+    <span style={{ display:"inline-flex", alignItems:"center", gap:3,
+      background:"var(--blue-light)", color:"var(--blue)", borderRadius:100,
+      padding:"3px 8px", fontSize:11, fontWeight:700 }}>
+      +{xp} XP
+    </span>
+  );
+}
+
+function getSubjectColor(subjId) {
+  return subjId === "geo" ? "var(--blue)" : "var(--orange)";
+}
+
+function ResourcePills({ lesson, subject }) {
+  const r = lesson.resources || {};
+  const accent = subject === "arabic" ? "var(--orange)" : "var(--blue)";
+  const pills = [
+    r.video && ["🎥", "Vidéo"],
+    r.pdf && ["📄", "PDF"],
+    r.exercises && ["✍️", `${r.exercises} exercices`],
+    r.maps && ["🗺️", `${r.maps} cartes`],
+    r.quiz && ["⚡", "Quiz"]
+  ].filter(Boolean);
+  return (
+    <div className="resource-strip">
+      {pills.map(([icon, label]) => (
+        <span key={label} className="resource-pill" style={{ color: accent }}>
+          <span>{icon}</span>{label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function findLessonById(lessonId) {
+  for (const subject of Object.values(D.subjects)) {
+    for (const chapter of subject.chapters) {
+      const lesson = chapter.lessons.find(l => l.id === lessonId);
+      if (lesson) return { subject, chapter, lesson };
+    }
+  }
+  return null;
+}
+
+function generateStudyPlan(userLevel, weakPoints = [], history = []) {
+  const weaknessNames = [
+    ...weakPoints,
+    ...history.flatMap(h => h.mistakes || [])
+  ].filter(Boolean);
+  const normalized = weaknessNames.map(w => String(w).trim());
+
+  const candidates = Object.values(D.subjects).flatMap(subject =>
+    subject.chapters.flatMap(chapter =>
+      chapter.lessons.map(lesson => ({ subject, chapter, lesson }))
+    )
+  );
+
+  const scored = candidates.map(item => {
+    const haystack = [
+      item.lesson.title,
+      item.lesson.type,
+      item.chapter.title,
+      item.chapter.titleAr,
+      ...(item.chapter.weakTags || [])
+    ].join(" ");
+    const weakMatch = normalized.filter(w => haystack.includes(w)).length;
+    const unfinished = item.lesson.done ? 0 : 1;
+    const arabicPriority = item.subject.id === "arabic" ? 2 : 0;
+    const score = weakMatch * 6 + unfinished * 2 + arabicPriority + (item.chapter.quizDone ? 0 : 1);
+    return { ...item, score, weakMatch };
+  }).sort((a, b) => b.score - a.score);
+
+  const top = scored.filter(x => x.score > 0).slice(0, 3);
+  const fallback = candidates.filter(x => !x.lesson.done).slice(0, 3);
+  const items = top.length ? top : fallback;
+
+  return {
+    headline: userLevel <= 2 ? "خطة هادئة لبناء الأساس" : "خطة مراجعة ذكية لهذا اليوم",
+    reason: normalized.length
+      ? `ركزت على: ${[...new Set(normalized)].slice(0, 3).join("، ")}`
+      : "اخترت دروسا غير مكتملة مع أولوية للعربية.",
+    items: items.map((item, idx) => ({
+      id: `${item.lesson.id}-${idx}`,
+      subject: item.subject.id,
+      chapter: item.chapter.titleAr || item.chapter.title,
+      lesson: item.lesson.title,
+      action: idx === 0 ? "راجعي الشرح ثم حلي تمرينين" : idx === 1 ? "أنجزي اختبارا قصيرا" : "ثبتي الفكرة بملخص صغير"
+    }))
+  };
+}
+
+function StudyPlanCard({ state }) {
+  const plan = generateStudyPlan(getLevelInfo(state.xp).level, state.weakPoints, state.history);
+  return (
+    <div className="card coach-card" style={{ marginBottom:14 }}>
+      <div style={{ display:"flex", gap:10, alignItems:"flex-start", marginBottom:10 }}>
+        <div style={{ fontSize:24 }}>🧠</div>
+        <div style={{ flex:1 }}>
+          <div className="ar" style={{ fontWeight:800, fontSize:15 }}>{plan.headline}</div>
+          <div className="ar" style={{ color:"var(--text2)", fontSize:12, marginTop:2 }}>{plan.reason}</div>
+        </div>
+      </div>
+      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+        {plan.items.map(item => (
+          <div key={item.id} style={{ padding:"9px 10px", borderRadius:8, background:"rgba(255,255,255,0.72)", border:"1px solid rgba(255,255,255,0.8)" }}>
+            <div className="ar" style={{ fontWeight:700, fontSize:13, color:getSubjectColor(item.subject) }}>{item.lesson}</div>
+            <div className="ar" style={{ fontSize:11, color:"var(--text3)", marginTop:2 }}>{item.chapter}</div>
+            <div className="ar" style={{ fontSize:12, color:"var(--text2)", marginTop:4 }}>{item.action}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Toast({ msg, onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  return <div className="toast">{msg}</div>;
+}
+
+// ─────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────
+const NAV_ITEMS = [
+  { id:"dashboard", icon:"🏠", label:"Accueil" },
+  { id:"subjects",  icon:"📚", label:"Matières" },
+  { id:"quiz",      icon:"⚡", label:"Quiz" },
+  { id:"progress",  icon:"📊", label:"Progrès" },
+  { id:"profile",   icon:"👤", label:"Profil" },
+];
+
+function BottomNav({ page, onNav }) {
+  return (
+    <nav className="bottom-nav">
+      {NAV_ITEMS.map(item => (
+        <button key={item.id} className={`nav-btn${page===item.id?" active":""}`}
+          onClick={() => onNav(item.id)}>
+          <div className="nav-icon">{item.icon}</div>
+          <span className="nav-label">{item.label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD PAGE
+// ─────────────────────────────────────────────
+function DashboardPage({ state, dispatch, tweaks }) {
+  const { xp, streak, name } = state;
+  const levelInfo = getLevelInfo(xp);
+  const missions = state.missions;
+  const doneMissions = missions.filter(m => m.done).length;
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
+  const [msgIdx, setMsgIdx] = useState(0);
+  const allMsgs = [...D.motivationalMessages.tender, ...D.motivationalMessages.energetic, ...D.motivationalMessages.calm];
+
+  useEffect(() => {
+    const t = setInterval(() => setMsgIdx(i => (i+1) % allMsgs.length), 5000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <div className="page-content page-enter" style={{ padding:"0 0 0 0" }}>
+
+      {/* Hero header */}
+      <div style={{
+        background: "linear-gradient(135deg, #4a7de5 0%, #6d5bf0 60%, #e879a0 100%)",
+        padding: "52px 20px 28px",
+        position: "relative",
+        overflow: "hidden"
+      }}>
+        {/* Decorative circles */}
+        <div style={{ position:"absolute", top:-30, right:-30, width:120, height:120,
+          borderRadius:"50%", background:"rgba(255,255,255,0.08)" }}></div>
+        <div style={{ position:"absolute", bottom:-20, left:10, width:80, height:80,
+          borderRadius:"50%", background:"rgba(255,255,255,0.06)" }}></div>
+
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
+          <div>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.7)", fontWeight:500, marginBottom:4 }}>
+              {greeting} 👋
+            </div>
+            <h1 style={{ fontSize:24, fontWeight:700, color:"white", lineHeight:1.2 }}>
+              {tweaks.studentName || name}
+            </h1>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.75)", marginTop:4 }}>
+              {D.student.motto}
+            </div>
+          </div>
+          {/* Streak */}
+          <div style={{ background:"rgba(255,255,255,0.15)", backdropFilter:"blur(8px)",
+            borderRadius:14, padding:"10px 14px", textAlign:"center", border:"1px solid rgba(255,255,255,0.2)" }}>
+            <div style={{ fontSize:22 }} className="flame">🔥</div>
+            <div style={{ fontSize:20, fontWeight:800, color:"white", lineHeight:1 }}>{streak}</div>
+            <div style={{ fontSize:9, color:"rgba(255,255,255,0.7)", fontWeight:600, textTransform:"uppercase" }}>Jours</div>
+          </div>
+        </div>
+
+        {/* XP bar */}
+        <div style={{ background:"rgba(255,255,255,0.12)", borderRadius:12, padding:"12px 14px",
+          border:"1px solid rgba(255,255,255,0.15)" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ color:"white", fontWeight:600, fontSize:13 }}>Niveau {levelInfo.level} · {levelInfo.name}</span>
+            <span style={{ color:"rgba(255,255,255,0.8)", fontSize:12 }}>{xp} / {levelInfo.next?.minXp || xp} XP</span>
+          </div>
+          <div className="progress-track" style={{ background:"rgba(255,255,255,0.2)" }}>
+            <div className="progress-fill xp-fill" style={{ width: `${levelInfo.pct}%` }}></div>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ padding:"16px 16px 0" }}>
+
+        {/* Daily Motivation */}
+        <div className="card" style={{
+          background: "linear-gradient(135deg, var(--pink-light), var(--purple-light))",
+          border:"none", marginBottom:14, display:"flex", gap:12, alignItems:"flex-start"
+        }}>
+          <div style={{ fontSize:28, flexShrink:0, animation:"float 3s ease infinite" }}>💌</div>
+          <div>
+            <div style={{ fontSize:11, fontWeight:700, color:"var(--pink)", textTransform:"uppercase",
+              letterSpacing:"0.8px", marginBottom:4 }}>Message du jour</div>
+            <div style={{ fontSize:14, color:"var(--text)", lineHeight:1.5, transition:"all 0.3s" }}>
+              {allMsgs[msgIdx]}
+            </div>
+          </div>
+        </div>
+
+        <StudyPlanCard state={state} />
+
+        {/* Subject progress */}
+        <div className="section-label">Progression</div>
+        <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:14 }}>
+          {[D.subjects.geography, D.subjects.arabic].map(subj => (
+            <div key={subj.id} className="card" style={{ padding:"12px 14px" }}>
+              <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+                <SubjectIcon subj={subj.id === "geo" ? "geo" : "arabic"} size={34} />
+                <div style={{ flex:1 }}>
+                  <div style={{ fontWeight:600, fontSize:14 }}>{subj.name}</div>
+                  <div style={{ fontSize:11, color:"var(--text3)" }}>{subj.nameFr || subj.nameAr}</div>
+                </div>
+                <div style={{ fontSize:18, fontWeight:800, color: subj.id==="geo"?"var(--blue)":"var(--orange)" }}>
+                  {subj.progress}%
+                </div>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{
+                  width:`${subj.progress}%`,
+                  background: subj.id==="geo" ? "var(--blue)" : "var(--orange)"
+                }}></div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Daily Missions */}
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
+          <div className="section-label" style={{ marginBottom:0 }}>Missions du jour</div>
+          <span style={{ fontSize:12, color:"var(--text2)", fontWeight:500 }}>
+            {doneMissions}/{missions.length} ✓
+          </span>
+        </div>
+        <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
+          {missions.map(m => (
+            <div key={m.id} className={`mission-card${m.done?" done":""}`}>
+              <button
+                className={`mission-check${m.done?" done":""}`}
+                onClick={() => dispatch({ type:"TOGGLE_MISSION", id:m.id })}
+              >
+                {m.done && <span style={{ fontSize:12, color:"white" }}>✓</span>}
+              </button>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:13, fontWeight:500, textDecoration: m.done?"line-through":"none",
+                  color: m.done ? "var(--text3)" : "var(--text)" }}>{m.text}</div>
+                {tweaks.showArabic && <div className="ar" style={{ fontSize:12, color:"var(--text3)", marginTop:2 }}>{m.textAr}</div>}
+              </div>
+              <XPBadge xp={m.xp} />
+            </div>
+          ))}
+        </div>
+
+        {/* Weekly chart */}
+        <div className="section-label">Cette semaine</div>
+        <div className="card" style={{ marginBottom:14 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:12 }}>
+            <span style={{ fontWeight:600, fontSize:13 }}>XP gagnés</span>
+            <span style={{ fontSize:12, color:"var(--text3)" }}>
+              {D.weeklyProgress.reduce((s,d)=>s+d.xp,0)} total
+            </span>
+          </div>
+          <div className="bar-chart">
+            {D.weeklyProgress.map((d, i) => {
+              const maxXp = Math.max(...D.weeklyProgress.map(x => x.xp));
+              const h = maxXp > 0 ? Math.max(4, (d.xp / maxXp) * 68) : 4;
+              const isToday = i === 6;
+              return (
+                <div key={d.day} className="bar-col">
+                  <div className="bar-fill" style={{
+                    height: h,
+                    background: isToday
+                      ? "linear-gradient(180deg,var(--blue),var(--purple))"
+                      : "var(--blue-light)"
+                  }}></div>
+                  <div className="bar-label" style={{ color: isToday ? "var(--blue)" : "var(--text3)" }}>
+                    {d.day}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// SUBJECTS PAGE
+// ─────────────────────────────────────────────
+function SubjectsPage({ state, dispatch, onStartQuiz, tweaks }) {
+  const [tab, setTab] = useState("geo");
+  const [expandedChapter, setExpandedChapter] = useState(null);
+  const subj = tab === "geo" ? D.subjects.geography : D.subjects.arabic;
+
+  return (
+    <div className="page-content page-enter" style={{ padding:"0" }}>
+      {/* Header */}
+      <div style={{ padding:"52px 16px 16px", background:"var(--surface)",
+        borderBottom:"1px solid var(--border)" }}>
+        <h2 style={{ fontWeight:700, fontSize:22, marginBottom:14 }}>Matières 📚</h2>
+        <div className="tab-bar">
+          <button className={`tab-btn${tab==="geo"?" active":""}`} onClick={()=>setTab("geo")}>
+            🌍 Géographie
+          </button>
+          <button className={`tab-btn${tab==="arabic"?" active":""}`} onClick={()=>setTab("arabic")}>
+            📖 العربية
+          </button>
+        </div>
+      </div>
+
+      <div style={{ padding:"16px" }}>
+
+        {/* Subject overview card */}
+        <div className="card" style={{ marginBottom:16, background:
+          tab==="geo"
+            ? "linear-gradient(135deg,#dce8ff,#ede9fe)"
+            : "linear-gradient(135deg,#fff7ed,#ffedd5)",
+          border:"none"
+        }}>
+          <div style={{ display:"flex", gap:12, alignItems:"center" }}>
+            <SubjectIcon subj={tab==="geo"?"geo":"arabic"} size={48} />
+            <div style={{ flex:1 }}>
+              <div style={{ fontWeight:700, fontSize:17 }}>{subj.name}</div>
+              {tweaks.showArabic && (
+                <div className="ar" style={{ fontSize:13, color:"var(--text2)", marginTop:2 }}>
+                  {tab==="geo" ? subj.nameAr : subj.nameFr}
+                </div>
+              )}
+              <div style={{ marginTop:8 }}>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                  <span style={{ fontSize:12, color:"var(--text2)" }}>Progression</span>
+                  <span style={{ fontSize:12, fontWeight:700, color: tab==="geo"?"var(--blue)":"var(--orange)" }}>
+                    {subj.progress}%
+                  </span>
+                </div>
+                <div className="progress-track">
+                  <div className="progress-fill" style={{
+                    width:`${subj.progress}%`,
+                    background: tab==="geo" ? "var(--blue)" : "var(--orange)"
+                  }}></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Chapters list */}
+        <div className="section-label">
+          {subj.chapters.length} modules · {subj.chapters.flatMap(c=>c.lessons).filter(l=>l.done).length} leçons terminées
+        </div>
+
+        {subj.chapters.map(ch => {
+          const doneLessons = ch.lessons.filter(l=>l.done).length;
+          const isExpanded = expandedChapter === ch.id;
+          const progress = Math.round((doneLessons / ch.lessons.length) * 100);
+          return (
+            <div key={ch.id}>
+              <div className={`chapter-row${tab==="arabic" ? " arabic-module" : ""}`} onClick={()=>setExpandedChapter(isExpanded ? null : ch.id)}
+                style={{ borderColor: isExpanded ? (tab==="geo"?"var(--blue)":"var(--orange)") : "var(--border)" }}>
+                <div style={{
+                  width:36, height:36, borderRadius:10, flexShrink:0,
+                  background: tab==="geo"?"var(--blue-light)":"var(--orange-light)",
+                  display:"flex", alignItems:"center", justifyContent:"center",
+                  fontSize:18
+                }}>
+                  {ch.quizDone ? "✅" : tab==="geo" ? "🗺️" : "📝"}
+                </div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ fontWeight:600, fontSize:13, lineHeight:1.3, marginBottom:2 }}>
+                    {ch.title}
+                  </div>
+                  {tweaks.showArabic && (
+                    <div className="ar" style={{ fontSize:11, color:"var(--text3)" }}>
+                      {ch.titleFr || ch.titleAr}
+                    </div>
+                  )}
+                  <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:4 }}>
+                    <div className="progress-track" style={{ flex:1, height:4 }}>
+                      <div className="progress-fill" style={{
+                        width:`${progress}%`,
+                        background: tab==="geo"?"var(--blue)":"var(--orange)"
+                      }}></div>
+                    </div>
+                    <span style={{ fontSize:10, color:"var(--text3)", whiteSpace:"nowrap" }}>
+                      {doneLessons}/{ch.lessons.length}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:6 }}>
+                  <DiffChip diff={ch.difficulty} />
+                  <span style={{ fontSize:14, color:"var(--text3)", transition:"transform 0.2s",
+                    transform: isExpanded ? "rotate(90deg)" : "none" }}>›</span>
+                </div>
+              </div>
+
+              {/* Expanded lessons */}
+              {isExpanded && (
+                <div style={{ margin:"-4px 0 12px 12px", padding:"12px", borderLeft:"2px solid var(--border)",
+                  borderRadius:"0 0 0 8px" }} className="page-enter">
+                  {ch.summary && (
+                    <div className="ar" style={{ fontSize:12, color:"var(--text2)", lineHeight:1.5, marginBottom:8 }}>
+                      {ch.summary}
+                    </div>
+                  )}
+                  {ch.lessons.map(lesson => (
+                    <div key={lesson.id} className="lesson-row">
+                      <div style={{ width:20, height:20, borderRadius:"50%", flexShrink:0,
+                        background: lesson.done ? "var(--green)" : "var(--border)",
+                        display:"flex", alignItems:"center", justifyContent:"center" }}>
+                        {lesson.done && <span style={{ fontSize:10, color:"white" }}>✓</span>}
+                      </div>
+                      <div style={{ flex:1, minWidth:0 }}>
+                        <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
+                          <span className="chip" style={{
+                            background: tab==="geo" ? "var(--blue-light)" : "var(--orange-light)",
+                            color: tab==="geo" ? "var(--blue)" : "var(--orange)",
+                            borderRadius:8
+                          }}>{lesson.type || "درس"}</span>
+                          <span className={tab==="arabic" || tab==="geo" ? "ar" : ""} style={{ fontSize:13, color: lesson.done?"var(--text3)":"var(--text)",
+                            textDecoration: lesson.done?"line-through":"none", flex:1, lineHeight:1.45 }}>
+                            {lesson.title}
+                          </span>
+                        </div>
+                        <ResourcePills lesson={lesson} subject={tab} />
+                      </div>
+                    </div>
+                  ))}
+                  {ch.quizDone ? (
+                    <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:10,
+                      padding:"8px 10px", borderRadius:8, background:"var(--green-light)" }}>
+                      <span style={{ fontSize:14 }}>✅</span>
+                      <span style={{ fontSize:12, color:"#16a358", fontWeight:600 }}>Quiz complété !</span>
+                    </div>
+                  ) : (
+                    <button className="btn btn-ghost" style={{ width:"100%", marginTop:10, fontSize:13 }}
+                      onClick={() => onStartQuiz(tab, ch.id)}>
+                      Faire le quiz →
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// QUIZ PAGE
+// ─────────────────────────────────────────────
+function QuizPage({ state, dispatch, tweaks, preloadQuizId }) {
+  const [quizId, setQuizId] = useState(preloadQuizId || null);
+  const [qIdx, setQIdx] = useState(0);
+  const [selected, setSelected] = useState(null);
+  const [answered, setAnswered] = useState(false);
+  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [finished, setFinished] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [examMode, setExamMode] = useState(false);
+  const [examSim, setExamSim] = useState(null);
+  const [examNotes, setExamNotes] = useState("");
+  const [timeLeft, setTimeLeft] = useState(0);
+  const timerRef = useRef(null);
+
+  const availableQuizzes = Object.entries(D.quizzes).map(([id, q]) => ({
+    id, ...q,
+    subj: id.startsWith("geo") ? "geo" : "arabic",
+    color: id.startsWith("geo") ? "var(--blue)" : "var(--orange)"
+  }));
+
+  const quiz = quizId ? D.quizzes[quizId] : null;
+  const question = quiz ? quiz.questions[qIdx] : null;
+  const isArabic = quizId && quizId.startsWith("ar");
+
+  function startQuiz(id, exam = false) {
+    clearInterval(timerRef.current);
+    setExamSim(null);
+    setExamNotes("");
+    setQuizId(id);
+    setQIdx(0);
+    setSelected(null);
+    setAnswered(false);
+    setScore(0);
+    setAnswers([]);
+    setFinished(false);
+    setExamMode(exam);
+    setTimeLeft(0);
+    if (exam) {
+      const total = D.quizzes[id].questions.length * 30;
+      setTimeLeft(total);
+      timerRef.current = setInterval(() => {
+        setTimeLeft(t => {
+          if (t <= 1) { clearInterval(timerRef.current); setFinished(true); return 0; }
+          return t - 1;
+        });
+      }, 1000);
+    }
+  }
+
+  function startBacSimulation(exam) {
+    clearInterval(timerRef.current);
+    setQuizId(null);
+    setExamSim(exam);
+    setExamNotes("");
+    setFinished(false);
+    setExamMode(true);
+    setTimeLeft(exam.durationMinutes * 60);
+    timerRef.current = setInterval(() => {
+      setTimeLeft(t => {
+        if (t <= 1) { clearInterval(timerRef.current); setFinished(true); return 0; }
+        return t - 1;
+      });
+    }, 1000);
+  }
+
+  function handleAnswer(idx) {
+    if (answered) return;
+    setSelected(idx);
+    setAnswered(true);
+    const correct = idx === question.correct;
+    if (correct) setScore(s => s + 1);
+    setAnswers(a => [...a, {
+      quizId,
+      questionId: question.id,
+      question: question.text,
+      selected: question.options[idx],
+      expected: question.options[question.correct],
+      explanation: question.explanation,
+      tag: quiz.lessonFocus || quiz.title,
+      correct
+    }]);
+  }
+
+  function handleNext() {
+    if (qIdx < quiz.questions.length - 1) {
+      setQIdx(i => i + 1);
+      setSelected(null);
+      setAnswered(false);
+    } else {
+      clearInterval(timerRef.current);
+      setFinished(true);
+      const correctCount = answers.filter(a => a.correct).length;
+      const earned = correctCount * 20;
+      dispatch({ type:"ADD_XP", amount: earned });
+      dispatch({ type:"RECORD_QUIZ_RESULT", quizId, answers });
+    }
+  }
+
+  function resetQuiz() {
+    clearInterval(timerRef.current);
+    setQuizId(null);
+    setExamSim(null);
+    setFinished(false);
+    setExamMode(false);
+    setAnswers([]);
+    setExamNotes("");
+  }
+
+  if (examSim) {
+    if (finished) {
+      return (
+        <div className="page-content page-enter" style={{ padding:"20px 16px" }}>
+          <div style={{ textAlign:"center", padding:"40px 0 24px" }}>
+            <div style={{ fontSize:58, marginBottom:12 }}>🎓</div>
+            <h2 className="ar" style={{ fontSize:24, fontWeight:800, marginBottom:8 }}>انتهت المحاكاة</h2>
+            <div className="card coach-card" style={{ textAlign:"right", marginBottom:18 }}>
+              <div className="ar" style={{ fontWeight:800, fontSize:15, marginBottom:6 }}>ملاحظة المدرب الذكي</div>
+              <div className="ar" style={{ color:"var(--text2)", lineHeight:1.6, fontSize:13 }}>
+                ممتاز أنك تدربتِ تحت ضغط الوقت. راجعي هل أجبتِ عن: تقديم الوثيقة، استخراج المعطيات، التفسير، ثم الخلاصة. You improved in this lesson ❤️
+              </div>
+            </div>
+            <button className="btn btn-primary" style={{ width:"100%" }} onClick={resetQuiz}>رجوع</button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="page-content page-enter" style={{ padding:"0" }}>
+        <div style={{ padding:"16px 16px 12px", background:"var(--surface)", borderBottom:"1px solid var(--border)", position:"sticky", top:0, zIndex:10 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <button onClick={resetQuiz} style={{ background:"none", border:"none", cursor:"pointer", fontSize:20, color:"var(--text2)", padding:0 }}>←</button>
+            <div style={{ flex:1 }}>
+              <div className="ar" style={{ fontWeight:800, fontSize:14 }}>{examSim.title}</div>
+              <div className="ar" style={{ fontSize:11, color:"var(--text3)" }}>محاكاة بأسلوب الامتحان الوطني</div>
+            </div>
+            <div style={{ background: timeLeft < 60 ? "var(--red-light)" : "var(--surface2)", color: timeLeft < 60 ? "var(--red)" : "var(--text2)", borderRadius:8, padding:"6px 10px", fontWeight:700, fontSize:13, fontVariantNumeric:"tabular-nums" }}>
+              ⏱ {Math.floor(timeLeft/60)}:{String(timeLeft%60).padStart(2,"0")}
+            </div>
+          </div>
+        </div>
+        <div style={{ padding:"18px 16px" }}>
+          <div className="card" style={{ marginBottom:14 }}>
+            <div className="ar" style={{ fontWeight:800, color:getSubjectColor(examSim.subject), marginBottom:8 }}>{examSim.prompt}</div>
+            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+              {examSim.questions.map((q, i) => (
+                <div key={q} className="ar" style={{ padding:"9px 10px", borderRadius:8, background:"var(--surface2)", fontSize:13, lineHeight:1.55 }}>
+                  {i+1}. {q}
+                </div>
+              ))}
+            </div>
+          </div>
+          <textarea className="input ar" value={examNotes} onChange={e=>setExamNotes(e.target.value)}
+            placeholder="اكتبي عناصر جوابك هنا..." style={{ minHeight:150, marginBottom:12, fontFamily:"var(--font-ar)", fontSize:15 }} />
+          <button className="btn btn-primary" style={{ width:"100%" }} onClick={() => { clearInterval(timerRef.current); setFinished(true); dispatch({ type:"ADD_XP", amount:45 }); }}>
+            أنهي المحاكاة
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!quizId) {
+    return (
+      <div className="page-content page-enter" style={{ padding:"0" }}>
+        <div style={{ padding:"52px 16px 16px", background:"var(--surface)",
+          borderBottom:"1px solid var(--border)" }}>
+          <h2 style={{ fontWeight:700, fontSize:22 }}>Quiz ⚡</h2>
+          <div style={{ fontSize:13, color:"var(--text2)", marginTop:4 }}>
+            اختبارات قصيرة، مراجعة الأخطاء، ومحاكاة BAC
+          </div>
+        </div>
+        <div style={{ padding:"16px" }}>
+          {/* Exam mode banner */}
+          <div className="card" style={{ marginBottom:16,
+            background:"linear-gradient(135deg,#1a1f3c,#4a3080)",
+            border:"none", color:"white" }}>
+            <div style={{ display:"flex", gap:12, alignItems:"center" }}>
+              <div style={{ fontSize:32 }}>🎯</div>
+              <div style={{ flex:1 }}>
+                <div style={{ fontWeight:700, fontSize:14 }}>محاكاة امتحان BAC</div>
+                <div className="ar" style={{ fontSize:12, color:"rgba(255,255,255,0.7)", marginTop:2 }}>
+                  أسئلة بأسلوب الامتحان · مؤقت · بدون مساعدة فورية
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:16 }}>
+            {D.bacExams.map(exam => (
+              <div key={exam.id} className="card" style={{ borderColor:"rgba(139,92,246,0.22)" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+                  <SubjectIcon subj={exam.subject} size={38} />
+                  <div style={{ flex:1 }}>
+                    <div className="ar" style={{ fontWeight:800, fontSize:14 }}>{exam.title}</div>
+                    <div className="ar" style={{ color:"var(--text3)", fontSize:12, marginTop:2 }}>
+                      {exam.durationMinutes} دقيقة · أسئلة تحليلية بأسلوب الباك
+                    </div>
+                  </div>
+                  <button className="btn" style={{ padding:"8px 12px", fontSize:12, background:"var(--purple-light)", color:"var(--purple)" }}
+                    onClick={() => startBacSimulation(exam)}>
+                    ابدأ
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="section-label">Choisir un quiz</div>
+          {availableQuizzes.map(q => (
+            <div key={q.id} className="card" style={{ marginBottom:10, cursor:"pointer" }}
+              onClick={() => startQuiz(q.id)}>
+              <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+                <SubjectIcon subj={q.subj} size={40} />
+                <div style={{ flex:1 }}>
+                  <div className={q.subj === "arabic" || q.subj === "geo" ? "ar" : ""} style={{ fontWeight:600, fontSize:14 }}>{q.title}</div>
+                  <div className="ar" style={{ fontSize:12, color:"var(--text3)", marginTop:2 }}>
+                    {q.questions.length} أسئلة · تركيز: {q.lessonFocus || "مراجعة عامة"}
+                  </div>
+                </div>
+                <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
+                  <button className="btn btn-primary" style={{ padding:"8px 14px", fontSize:12 }}
+                    onClick={e => { e.stopPropagation(); startQuiz(q.id); }}>
+                    ابدأ
+                  </button>
+                  <button className="btn" style={{ padding:"6px 14px", fontSize:11,
+                    background:"var(--purple-light)", color:"var(--purple)" }}
+                    onClick={e => { e.stopPropagation(); startQuiz(q.id, true); }}>
+                    🎯 BAC
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (finished) {
+    const totalQ = quiz.questions.length;
+    const correctCount = answers.filter(a => a.correct).length;
+    const mistakes = answers.filter(a => !a.correct);
+    const pct = Math.round((correctCount / totalQ) * 100);
+    const msg = pct >= 80
+      ? "ممتاز! أنتِ جاهزة أكثر مما تظنين 🏆"
+      : pct >= 60
+      ? "جيد جدا! You improved in this lesson ❤️"
+      : "محاولة مهمة. سنراجع الأخطاء بهدوء ثم نعيد الاختبار.";
+
+    return (
+      <div className="page-content page-enter" style={{ padding:"20px 16px" }}>
+        <div style={{ textAlign:"center", padding:"40px 0 24px" }}>
+          <div style={{ fontSize:64, marginBottom:12, animation:"float 3s ease infinite" }}>
+            {pct >= 80 ? "🏆" : pct >= 60 ? "🌟" : "📚"}
+          </div>
+          <h2 style={{ fontSize:26, fontWeight:800, marginBottom:8 }}>Résultat</h2>
+          <div style={{ fontSize:48, fontWeight:800,
+            color: pct>=80?"var(--green)":pct>=60?"var(--blue)":"var(--amber)",
+            marginBottom:4 }}>
+            {correctCount}/{totalQ}
+          </div>
+          <div style={{ fontSize:16, color:"var(--text2)", marginBottom:20 }}>{pct}% de réussite</div>
+          <div className="card" style={{ background:"var(--pink-light)", border:"none",
+            textAlign:"left", display:"flex", gap:10, alignItems:"center", marginBottom:20 }}>
+            <div style={{ fontSize:24 }}>💌</div>
+            <div style={{ fontSize:14, lineHeight:1.5, color:"var(--text)" }}>{msg}</div>
+          </div>
+
+          {mistakes.length > 0 && (
+            <div className="card" style={{ textAlign:"left", marginBottom:20 }}>
+              <div className="ar" style={{ fontWeight:800, fontSize:14, marginBottom:8, color:"var(--amber)" }}>
+                مراجعة الأخطاء المقترحة
+              </div>
+              <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                {mistakes.map(m => (
+                  <div key={m.questionId} className="mistake-item">
+                    <div className="ar" style={{ fontWeight:700 }}>{m.tag}</div>
+                    <div className="ar">راجعي: {m.explanation}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div style={{ display:"flex", gap:10 }}>
+            <button className="btn btn-ghost" style={{ flex:1 }} onClick={resetQuiz}>
+              ← Retour
+            </button>
+            <button className="btn btn-primary" style={{ flex:1 }}
+              onClick={() => startQuiz(quizId)}>
+              Recommencer
+            </button>
+          </div>
+          <div style={{ marginTop:12, padding:"10px", borderRadius:10,
+            background:"var(--blue-light)", fontSize:12, color:"var(--blue)", fontWeight:600 }}>
+            +{correctCount * 20} XP gagnés ! 🎉
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page-content page-enter" style={{ padding:"0" }}>
+      {/* Quiz header */}
+      <div style={{ padding:"16px 16px 12px", background:"var(--surface)",
+        borderBottom:"1px solid var(--border)", position:"sticky", top:0, zIndex:10 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+          <button onClick={resetQuiz} style={{ background:"none", border:"none", cursor:"pointer",
+            fontSize:20, color:"var(--text2)", padding:0 }}>←</button>
+          <div style={{ flex:1 }}>
+            <div style={{ fontWeight:700, fontSize:14 }}>{quiz.title}</div>
+            <div style={{ fontSize:11, color:"var(--text3)" }}>
+              Question {qIdx+1} sur {quiz.questions.length}
+            </div>
+          </div>
+          {examMode && (
+            <div style={{ background: timeLeft < 30 ? "var(--red-light)" : "var(--surface2)",
+              color: timeLeft < 30 ? "var(--red)" : "var(--text2)",
+              borderRadius:8, padding:"6px 10px", fontWeight:700, fontSize:13,
+              fontVariantNumeric:"tabular-nums",
+              animation: timeLeft < 10 ? "timerPulse 1s infinite" : "none" }}>
+              ⏱ {Math.floor(timeLeft/60)}:{String(timeLeft%60).padStart(2,"0")}
+            </div>
+          )}
+          <button onClick={() => setFocusMode(f=>!f)}
+            style={{ background: focusMode ? "var(--blue)" : "var(--surface2)",
+              color: focusMode ? "white" : "var(--text2)",
+              border:"none", borderRadius:8, padding:"6px 8px", fontSize:12, cursor:"pointer",
+              fontWeight:600 }}>
+            🎯
+          </button>
+        </div>
+        {/* Progress */}
+        <div className="progress-track">
+          <div className="progress-fill" style={{
+            width:`${((qIdx) / quiz.questions.length) * 100}%`,
+            background:"var(--blue)"
+          }}></div>
+        </div>
+      </div>
+
+      <div style={{ padding:"20px 16px" }}>
+        {/* Question */}
+        <div className="card" style={{ marginBottom:16,
+          background: isArabic ? "var(--surface)" : "var(--surface)" }}>
+          <div style={{ fontSize:12, fontWeight:600, color:"var(--text3)",
+            textTransform:"uppercase", letterSpacing:"0.8px", marginBottom:10 }}>
+            Question {qIdx+1}
+          </div>
+          <div className={isArabic ? "ar" : ""} style={{
+            fontSize: isArabic ? 18 : 16,
+            fontWeight:600, lineHeight:1.5,
+            fontFamily: isArabic ? "var(--font-ar)" : "var(--font)"
+          }}>
+            {question.text}
+          </div>
+        </div>
+
+        {/* Options */}
+        <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+          {question.options.map((opt, i) => {
+            let cls = "quiz-option";
+            if (answered) {
+              if (i === question.correct) cls += " show-correct";
+              else if (i === selected && selected !== question.correct) cls += " selected-wrong";
+            } else if (i === selected) {
+              cls += " selected";
+            }
+            return (
+              <button key={i} className={cls} onClick={() => handleAnswer(i)}
+                disabled={answered}
+                style={{ fontFamily: isArabic ? "var(--font-ar)" : "var(--font)",
+                  fontSize: isArabic ? 16 : 14,
+                  direction: isArabic ? "rtl" : "ltr" }}>
+                <div style={{ width:26, height:26, borderRadius:8, background:"var(--surface2)",
+                  display:"flex", alignItems:"center", justifyContent:"center",
+                  fontSize:11, fontWeight:700, flexShrink:0 }}>
+                  {String.fromCharCode(65+i)}
+                </div>
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Explanation & next */}
+        {answered && !examMode && (
+          <div className="page-enter" style={{ marginTop:16 }}>
+            <div className="card" style={{ background:"var(--surface2)", border:"1px solid var(--border)" }}>
+              <div style={{ fontSize:11, fontWeight:700, color:"var(--blue)",
+                textTransform:"uppercase", letterSpacing:"0.8px", marginBottom:6 }}>
+                Explication
+              </div>
+              <div style={{ fontSize:13, color:"var(--text2)", lineHeight:1.5 }}>
+                {question.explanation}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {answered && (
+          <button className="btn btn-primary" style={{ width:"100%", marginTop:14, fontSize:15 }}
+            onClick={handleNext}>
+            {qIdx < quiz.questions.length - 1 ? "Question suivante →" : "Voir les résultats 🎉"}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PROGRESS PAGE
+// ─────────────────────────────────────────────
+function ProgressPage({ state, tweaks }) {
+  const { xp } = state;
+  const levelInfo = getLevelInfo(xp);
+
+  return (
+    <div className="page-content page-enter" style={{ padding:"0" }}>
+      <div style={{ padding:"52px 16px 16px", background:"var(--surface)",
+        borderBottom:"1px solid var(--border)" }}>
+        <h2 style={{ fontWeight:700, fontSize:22 }}>Progression 📊</h2>
+        <div style={{ fontSize:13, color:"var(--text2)", marginTop:4 }}>
+          Ton parcours d'apprentissage
+        </div>
+      </div>
+
+      <div style={{ padding:"16px" }}>
+        {/* Level card */}
+        <div className="card" style={{ marginBottom:14,
+          background:"linear-gradient(135deg,var(--blue-light),var(--purple-light))", border:"none" }}>
+          <div style={{ display:"flex", gap:14, alignItems:"center" }}>
+            <div style={{ width:60, height:60, borderRadius:18,
+              background:"linear-gradient(135deg,var(--blue),var(--purple))",
+              display:"flex", alignItems:"center", justifyContent:"center",
+              fontSize:26, flexShrink:0, boxShadow:"0 4px 16px rgba(91,141,238,0.3)" }}>
+              ⭐
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontWeight:800, fontSize:18 }}>Niveau {levelInfo.level}</div>
+              <div style={{ fontWeight:600, fontSize:14, color:"var(--blue)" }}>{levelInfo.name}</div>
+              {tweaks.showArabic && (
+                <div className="ar" style={{ fontSize:12, color:"var(--text2)" }}>{levelInfo.nameAr}</div>
+              )}
+            </div>
+            <div style={{ textAlign:"right" }}>
+              <div style={{ fontWeight:800, fontSize:22, color:"var(--blue)" }}>{xp}</div>
+              <div style={{ fontSize:11, color:"var(--text3)" }}>XP total</div>
+            </div>
+          </div>
+          {levelInfo.next && (
+            <div style={{ marginTop:12 }}>
+              <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6,
+                fontSize:12, color:"var(--text2)" }}>
+                <span>Prochain niveau : {levelInfo.next.name}</span>
+                <span>{levelInfo.pct}%</span>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill xp-fill" style={{ width:`${levelInfo.pct}%` }}></div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Stats grid */}
+        <div className="section-label">Statistiques</div>
+        <div className="stat-grid" style={{ marginBottom:14 }}>
+          <div className="stat-block">
+            <div style={{ fontSize:20 }} className="flame">🔥</div>
+            <div className="stat-value">{state.streak}</div>
+            <div className="stat-label">Jours consécutifs</div>
+          </div>
+          <div className="stat-block">
+            <div style={{ fontSize:20 }}>✅</div>
+            <div className="stat-value">{state.missions.filter(m=>m.done).length}</div>
+            <div className="stat-label">Missions faites</div>
+          </div>
+          <div className="stat-block">
+            <div style={{ fontSize:20 }}>📝</div>
+            <div className="stat-value">
+              {Object.values(D.subjects).flatMap(s=>s.chapters).flatMap(c=>c.lessons).filter(l=>l.done).length}
+            </div>
+            <div className="stat-label">Leçons terminées</div>
+          </div>
+          <div className="stat-block">
+            <div style={{ fontSize:20 }}>🎯</div>
+            <div className="stat-value">
+              {Object.values(D.subjects).flatMap(s=>s.chapters).filter(c=>c.quizDone).length}
+            </div>
+            <div className="stat-label">Quiz réussis</div>
+          </div>
+        </div>
+
+        <div className="section-label">Coach intelligent</div>
+        <StudyPlanCard state={state} />
+
+        {(state.weakPoints || []).length > 0 && (
+          <>
+            <div className="section-label">Points à revoir</div>
+            <div className="card" style={{ marginBottom:14 }}>
+              <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+                {(state.weakPoints || []).slice(0,5).map(w => (
+                  <div key={w} className="mistake-item">
+                    <span className="ar" style={{ display:"block", fontWeight:700 }}>{w}</span>
+                    <span className="ar" style={{ display:"block" }}>اقتراح: راجعي الدرس المرتبط ثم أجيبي عن سؤالين قصيرين.</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Weekly chart */}
+        <div className="section-label">Activité hebdomadaire</div>
+        <div className="card" style={{ marginBottom:14 }}>
+          <div className="bar-chart">
+            {D.weeklyProgress.map((d, i) => {
+              const maxXp = Math.max(...D.weeklyProgress.map(x => x.xp));
+              const h = maxXp > 0 ? Math.max(4, (d.xp / maxXp) * 68) : 4;
+              const isToday = i === 6;
+              return (
+                <div key={d.day} className="bar-col">
+                  <div style={{ fontSize:9, color:"var(--text3)", fontWeight:700 }}>
+                    {d.xp > 0 ? d.xp : ""}
+                  </div>
+                  <div className="bar-fill" style={{
+                    height: h,
+                    background: isToday
+                      ? "linear-gradient(180deg,var(--blue),var(--purple))"
+                      : d.xp > 0 ? "var(--blue-light)" : "var(--border)"
+                  }}></div>
+                  <div className="bar-label">{d.day}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Per-subject */}
+        <div className="section-label">Par matière</div>
+        {[D.subjects.geography, D.subjects.arabic].map(subj => {
+          const allLessons = subj.chapters.flatMap(c => c.lessons);
+          const doneLessons = allLessons.filter(l => l.done).length;
+          const doneChapters = subj.chapters.filter(c => c.quizDone).length;
+          const color = subj.id === "geo" ? "var(--blue)" : "var(--orange)";
+          return (
+            <div key={subj.id} className="card" style={{ marginBottom:10 }}>
+              <div style={{ display:"flex", gap:10, alignItems:"center", marginBottom:10 }}>
+                <SubjectIcon subj={subj.id === "geo" ? "geo" : "arabic"} />
+                <div style={{ flex:1 }}>
+                  <div style={{ fontWeight:600, fontSize:14 }}>{subj.name}</div>
+                  <div style={{ fontSize:11, color:"var(--text3)" }}>
+                    {doneLessons}/{allLessons.length} leçons · {doneChapters}/{subj.chapters.length} quiz
+                  </div>
+                </div>
+                <div style={{ fontWeight:800, fontSize:18, color }}>{subj.progress}%</div>
+              </div>
+              <div className="progress-track">
+                <div className="progress-fill" style={{ width:`${subj.progress}%`, background:color }}></div>
+              </div>
+
+              {/* Weak chapters */}
+              {subj.chapters.filter(c=>!c.quizDone).slice(0,2).map(ch => (
+                <div key={ch.id} style={{ display:"flex", gap:8, alignItems:"center",
+                  marginTop:8, padding:"8px 10px", borderRadius:8,
+                  background:"var(--amber-light)" }}>
+                  <span style={{ fontSize:12 }}>⚠️</span>
+                  <span style={{ fontSize:12, color:"#d97706" }}>À réviser : {ch.title}</span>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// PROFILE PAGE
+// ─────────────────────────────────────────────
+function ProfilePage({ state, dispatch, tweaks, setTweak }) {
+  const [note, setNote] = useState("");
+  const [notes, setNotes] = useState([
+    { id:1, text:"Réviser les cartes du relief avant vendredi 🗺️", date:"2 mai" },
+    { id:2, text:"النحو : تمارين على المفعولات", date:"1 mai" }
+  ]);
+  const levelInfo = getLevelInfo(state.xp);
+
+  function addNote() {
+    if (!note.trim()) return;
+    setNotes(n => [{ id:Date.now(), text:note, date:"aujourd'hui" }, ...n]);
+    setNote("");
+  }
+
+  return (
+    <div className="page-content page-enter" style={{ padding:"0" }}>
+      {/* Header */}
+      <div style={{ background:"linear-gradient(135deg,#4a7de5,#8b5cf6)",
+        padding:"52px 16px 28px", textAlign:"center" }}>
+        <div style={{ width:72, height:72, borderRadius:"50%", margin:"0 auto 12px",
+          background:"linear-gradient(135deg,#fde8f1,#ede9fe)",
+          display:"flex", alignItems:"center", justifyContent:"center",
+          fontSize:32, border:"3px solid white",
+          boxShadow:"0 4px 20px rgba(0,0,0,0.15)" }}>
+          🌸
+        </div>
+        <h2 style={{ fontSize:22, fontWeight:800, color:"white" }}>{tweaks.studentName || state.name}</h2>
+        <div style={{ fontSize:13, color:"rgba(255,255,255,0.8)", marginTop:4 }}>
+          Niveau {levelInfo.level} · {levelInfo.name}
+        </div>
+        <div style={{ display:"flex", justifyContent:"center", gap:20, marginTop:16 }}>
+          {[
+            { label:"XP", value: state.xp },
+            { label:"Streak", value: `${state.streak}🔥` },
+            { label:"Missions", value: state.missions.filter(m=>m.done).length }
+          ].map(s => (
+            <div key={s.label} style={{ textAlign:"center" }}>
+              <div style={{ fontSize:20, fontWeight:800, color:"white" }}>{s.value}</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,0.7)", textTransform:"uppercase",
+                letterSpacing:"0.5px" }}>{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding:"16px" }}>
+
+        {/* Levels roadmap */}
+        <div className="section-label">Parcours de niveaux</div>
+        <div className="card" style={{ marginBottom:14, padding:"14px" }}>
+          <div style={{ display:"flex", flexDirection:"column", gap:0 }}>
+            {D.levels.map((lvl, i) => {
+              const isReached = state.xp >= lvl.minXp;
+              const isCurrent = levelInfo.level === lvl.level;
+              return (
+                <div key={lvl.level} style={{ display:"flex", alignItems:"center", gap:12,
+                  padding:"8px 0",
+                  borderBottom: i < D.levels.length-1 ? "1px solid var(--border)" : "none" }}>
+                  <div style={{ width:32, height:32, borderRadius:50, flexShrink:0,
+                    background: isCurrent ? "linear-gradient(135deg,var(--blue),var(--purple))"
+                      : isReached ? "var(--green)" : "var(--border)",
+                    display:"flex", alignItems:"center", justifyContent:"center",
+                    fontSize:14, color:"white", fontWeight:700,
+                    boxShadow: isCurrent ? "0 2px 12px rgba(91,141,238,0.4)" : "none" }}>
+                    {isReached ? (isCurrent ? "⭐" : "✓") : lvl.level}
+                  </div>
+                  <div style={{ flex:1 }}>
+                    <div style={{ fontWeight: isCurrent ? 700 : 500, fontSize:13,
+                      color: isReached ? "var(--text)" : "var(--text3)" }}>
+                      {lvl.name}
+                      {isCurrent && <span style={{ marginLeft:6, fontSize:10,
+                        background:"var(--blue-light)", color:"var(--blue)",
+                        padding:"2px 6px", borderRadius:100, fontWeight:600 }}>actuel</span>}
+                    </div>
+                    {tweaks.showArabic && (
+                      <div className="ar" style={{ fontSize:11, color:"var(--text3)" }}>{lvl.nameAr}</div>
+                    )}
+                  </div>
+                  <div style={{ fontSize:11, color:"var(--text3)", whiteSpace:"nowrap" }}>
+                    {lvl.minXp} XP
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Memory corner / notes */}
+        <div className="section-label">Coin mémo 📝</div>
+        <div className="card" style={{ marginBottom:14 }}>
+          <div style={{ display:"flex", gap:8, marginBottom:12 }}>
+            <input
+              className="input"
+              value={note}
+              onChange={e => setNote(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && addNote()}
+              placeholder="Ajouter une note... / أضف ملاحظة"
+              style={{ flex:1, padding:"10px 12px" }}
+            />
+            <button className="btn btn-primary" style={{ padding:"10px 14px", flexShrink:0 }}
+              onClick={addNote}>
+              +
+            </button>
+          </div>
+          <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+            {notes.map(n => (
+              <div key={n.id} style={{ display:"flex", gap:10, padding:"10px 12px",
+                borderRadius:8, background:"var(--surface2)", border:"1px solid var(--border)" }}>
+                <span style={{ fontSize:14, flexShrink:0 }}>📌</span>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, lineHeight:1.4 }}>{n.text}</div>
+                  <div style={{ fontSize:10, color:"var(--text3)", marginTop:2 }}>{n.date}</div>
+                </div>
+                <button onClick={() => setNotes(ns=>ns.filter(x=>x.id!==n.id))}
+                  style={{ background:"none", border:"none", color:"var(--text3)",
+                    cursor:"pointer", fontSize:16, padding:0 }}>×</button>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Tweaks settings summary */}
+        <div className="section-label">Personnalisation</div>
+        <div className="card" style={{ marginBottom:14 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+            padding:"8px 0" }}>
+            <span style={{ fontSize:13, color:"var(--text2)" }}>Nom affiché</span>
+            <span style={{ fontSize:13, fontWeight:600 }}>{tweaks.studentName}</span>
+          </div>
+          <div style={{ height:1, background:"var(--border)" }}></div>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+            padding:"8px 0" }}>
+            <span style={{ fontSize:13, color:"var(--text2)" }}>Affichage arabe</span>
+            <span style={{ fontSize:13, fontWeight:600 }}>{tweaks.showArabic ? "Activé ✓" : "Désactivé"}</span>
+          </div>
+          <div style={{ height:1, background:"var(--border)" }}></div>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center",
+            padding:"8px 0" }}>
+            <span style={{ fontSize:13, color:"var(--text2)" }}>Thème</span>
+            <span style={{ fontSize:13, fontWeight:600, textTransform:"capitalize" }}>{tweaks.theme}</span>
+          </div>
+          <div style={{ marginTop:8, fontSize:11, color:"var(--text3)" }}>
+            Ouvre le panneau Tweaks pour modifier ↗
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────
+// MAIN APP
+// ─────────────────────────────────────────────
+const THEMES = {
+  blue:   { "--blue":"#5b8dee", "--blue-light":"#dce8ff", "--pink":"#e879a0", "--pink-light":"#fde8f1", "--bg":"#f0f4ff" },
+  purple: { "--blue":"#8b5cf6", "--blue-light":"#ede9fe", "--pink":"#e879a0", "--pink-light":"#fde8f1", "--bg":"#f5f0ff" },
+  rose:   { "--blue":"#e879a0", "--blue-light":"#fde8f1", "--pink":"#8b5cf6", "--pink-light":"#ede9fe", "--bg":"#fff0f5" },
+};
+
+function applyTheme(theme) {
+  const vars = THEMES[theme] || THEMES.blue;
+  const root = document.documentElement;
+  Object.entries(vars).forEach(([k,v]) => root.style.setProperty(k, v));
+}
+
+function reducer(state, action) {
+  switch (action.type) {
+    case "SET_PAGE": return { ...state, page: action.page };
+    case "TOGGLE_MISSION": return {
+      ...state,
+      missions: state.missions.map(m => m.id === action.id ? { ...m, done: !m.done } : m)
+    };
+    case "ADD_XP": return { ...state, xp: state.xp + action.amount };
+    case "RECORD_QUIZ_RESULT": {
+      const mistakes = (action.answers || []).filter(a => !a.correct).map(a => a.tag);
+      if (!mistakes.length) return { ...state, lastCelebration: "You improved in this lesson ❤️" };
+      return {
+        ...state,
+        weakPoints: [...new Set([...(state.weakPoints || []), ...mistakes])],
+        history: [
+          {
+            quizId: action.quizId,
+            score: (action.answers || []).filter(a => a.correct).length,
+            total: (action.answers || []).length,
+            mistakes,
+            date: new Date().toISOString().slice(0, 10)
+          },
+          ...(state.history || [])
+        ].slice(0, 8)
+      };
+    }
+    default: return state;
+  }
+}
+
+function App() {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  const [state, dispatch] = React.useReducer(reducer, {
+    page: "dashboard",
+    xp: D.student.xp,
+    streak: D.student.streak,
+    name: D.student.name,
+    missions: D.dailyMissions,
+    history: D.history || [],
+    weakPoints: [...new Set((D.history || []).flatMap(h => h.mistakes || []))],
+  });
+
+  const [toast, setToast] = useState(null);
+  const [quizPreload, setQuizPreload] = useState(null);
+
+  function navigate(page) {
+    dispatch({ type:"SET_PAGE", page });
+  }
+
+  function startQuizFromSubject(subj, chapterId) {
+    const quizId = Object.keys(D.quizzes).find(k => k === chapterId || k.startsWith(subj));
+    setQuizPreload(quizId);
+    dispatch({ type:"SET_PAGE", page:"quiz" });
+  }
+
+  useEffect(() => { applyTheme(tweaks.theme); }, [tweaks.theme]);
+
+  useEffect(() => {
+    const doneBefore = D.dailyMissions.filter(m => m.done).length;
+    const doneNow = state.missions.filter(m => m.done).length;
+    if (doneNow > doneBefore) {
+      const msgs = D.motivationalMessages.tender;
+      const all = [...msgs, ...(D.motivationalMessages.celebrations || [])];
+      setToast(all[Math.floor(Math.random() * all.length)]);
+    }
+  }, [state.missions]);
+
+  const pages = {
+    dashboard: <DashboardPage state={state} dispatch={dispatch} tweaks={tweaks} />,
+    subjects: <SubjectsPage state={state} dispatch={dispatch} onStartQuiz={startQuizFromSubject} tweaks={tweaks} />,
+    quiz: <QuizPage state={state} dispatch={dispatch} tweaks={tweaks} preloadQuizId={quizPreload} />,
+    progress: <ProgressPage state={state} tweaks={tweaks} />,
+    profile: <ProfilePage state={state} dispatch={dispatch} tweaks={tweaks} setTweak={setTweak} />
+  };
+
+  return (
+    <div style={{ maxWidth:430, margin:"0 auto", minHeight:"100dvh",
+      background:"var(--bg)", position:"relative" }}>
+
+      {pages[state.page]}
+
+      <BottomNav page={state.page} onNav={navigate} />
+
+      {toast && <Toast msg={toast} onDone={() => setToast(null)} />}
+
+      <TweaksPanel>
+        <TweakSection label="Profil">
+          <TweakText id="studentName" label="Prénom" value={tweaks.studentName}
+            onChange={v => setTweak("studentName", v)} />
+        </TweakSection>
+        <TweakSection label="Affichage">
+          <TweakToggle id="showArabic" label="Sous-titres arabes" value={tweaks.showArabic}
+            onChange={v => setTweak("showArabic", v)} />
+          <TweakRadio id="theme" label="Thème de couleur"
+            options={["blue","purple","rose"]}
+            value={tweaks.theme}
+            onChange={v => setTweak("theme", v)} />
+        </TweakSection>
+      </TweaksPanel>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App />);
+</script>
+
+<!-- Thumbnail for bundler -->
+<template id="__bundler_thumbnail">
+<svg viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg">
+  <rect width="120" height="84" fill="#f0f4ff"/>
+  <rect x="20" y="12" width="80" height="60" rx="10" fill="#5b8dee" opacity="0.15"/>
+  <rect x="28" y="20" width="64" height="8" rx="4" fill="#5b8dee"/>
+  <rect x="28" y="34" width="40" height="5" rx="2.5" fill="#e879a0" opacity="0.7"/>
+  <rect x="28" y="44" width="55" height="5" rx="2.5" fill="#8b5cf6" opacity="0.5"/>
+  <rect x="28" y="54" width="30" height="5" rx="2.5" fill="#5b8dee" opacity="0.5"/>
+</svg>
+</template>
+
+</body>
+</html>
